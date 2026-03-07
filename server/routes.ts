@@ -28,7 +28,11 @@ function convertImportNames(names: string): string {
 }
 
 function preprocessCode(code: string): string {
-  let processed = code;
+  let processed = code.trim();
+
+  processed = processed.replace(/^```[\w]*\s*\n?/gm, "");
+  processed = processed.replace(/\n?```\s*$/g, "");
+  processed = processed.trim();
 
   processed = processed.replace(/^import\s+React\s*,\s*\{([^}]*)\}\s*from\s*['"]react['"]\s*;?\s*$/gm, (_, names) => {
     return `const { ${convertImportNames(names)} } = React;`;
