@@ -12,23 +12,35 @@ function generateSlug(title: string): string {
     .slice(0, 40) + "-" + Math.random().toString(36).slice(2, 8);
 }
 
+function convertImportNames(names: string): string {
+  return names
+    .split(",")
+    .map((n: string) => n.trim())
+    .filter(Boolean)
+    .map((n: string) => {
+      const aliasMatch = n.match(/^(\w+)\s+as\s+(\w+)$/);
+      if (aliasMatch) {
+        return `${aliasMatch[1]}: ${aliasMatch[2]}`;
+      }
+      return n;
+    })
+    .join(", ");
+}
+
 function preprocessCode(code: string): string {
   let processed = code;
 
   processed = processed.replace(/^import\s+React\s*,\s*\{([^}]*)\}\s*from\s*['"]react['"]\s*;?\s*$/gm, (_, names) => {
-    const hooks = names.split(",").map((n: string) => n.trim()).filter(Boolean);
-    return `const { ${hooks.join(", ")} } = React;`;
+    return `const { ${convertImportNames(names)} } = React;`;
   });
   processed = processed.replace(/^import\s+React\s+from\s*['"]react['"]\s*;?\s*$/gm, "");
   processed = processed.replace(/^import\s*\{([^}]*)\}\s*from\s*['"]react['"]\s*;?\s*$/gm, (_, names) => {
-    const hooks = names.split(",").map((n: string) => n.trim()).filter(Boolean);
-    return `const { ${hooks.join(", ")} } = React;`;
+    return `const { ${convertImportNames(names)} } = React;`;
   });
   processed = processed.replace(/^import\s+\*\s+as\s+React\s+from\s*['"]react['"]\s*;?\s*$/gm, "");
 
   processed = processed.replace(/^import\s*\{([^}]*)\}\s*from\s*['"]lucide-react['"]\s*;?\s*$/gm, (_, names) => {
-    const icons = names.split(",").map((n: string) => n.trim()).filter(Boolean);
-    return `const { ${icons.join(", ")} } = window.__LucideIcons;`;
+    return `const { ${convertImportNames(names)} } = window.__LucideIcons;`;
   });
   processed = processed.replace(/^import\s+\*\s+as\s+\w+\s+from\s*['"]lucide-react['"]\s*;?\s*$/gm, "");
 
