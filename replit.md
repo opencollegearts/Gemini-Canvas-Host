@@ -1,7 +1,7 @@
 # MicroApp Host
 
 ## Overview
-A web application that lets users paste React code from Google Gemini's Canvas tool, hosts it as a live interactive micro app, and provides embed code for use in Moodle, WordPress, or any other platform.
+A web application that lets users paste code from Google Gemini's Canvas tool (React, plain HTML, or vanilla JS), hosts it as a live interactive micro app, and provides embed code for use in Moodle, WordPress, or any other platform.
 
 ## Architecture
 
@@ -23,13 +23,11 @@ A web application that lets users paste React code from Google Gemini's Canvas t
 - `micro_apps` - User's micro apps (id, userId, title, description, code, slug, isPublic)
 
 ### Rendering Approach
-Micro apps are rendered as standalone HTML pages using:
-- Tailwind CSS Play CDN
-- React/ReactDOM loaded from esm.sh (same source as lucide-react to avoid dual React instances)
-- Babel standalone (from unpkg) for JSX transformation
-- lucide-react from esm.sh with `?deps=react@18.3.1` for React deduplication
-- Server-side `preprocessCode()` strips import/export statements and replaces them with global references
-- User code is JSON-escaped, Babel-transformed in browser, injected as a script tag
+The system auto-detects code type (`detectCodeType()`) and renders accordingly:
+- **HTML** - Full HTML documents (starting with `<!DOCTYPE html>` or `<html>`) are served directly as-is
+- **React/JSX** - Uses Tailwind CSS CDN, React/ReactDOM from esm.sh, Babel standalone for JSX, lucide-react from esm.sh with `?deps=react@18.3.1`. Server-side `preprocessCode()` strips imports/exports and replaces with globals. Handles `as` aliases in imports.
+- **Plain JS** - Vanilla JavaScript wrapped in a minimal HTML shell with Tailwind CSS
+- Markdown code fence backticks (```) are stripped from all code types during preprocessing
 
 ## Key Dependencies
 - Replit Auth (OpenID Connect via passport)

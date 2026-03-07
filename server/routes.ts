@@ -75,16 +75,74 @@ function preprocessCode(code: string): string {
   return processed;
 }
 
-function renderMicroAppHtml(app: { title: string; code: string }): string {
-  const processedCode = preprocessCode(app.code);
-  const escapedCode = JSON.stringify(processedCode);
+function detectCodeType(code: string): "html" | "react" | "js" {
+  const trimmed = code.trim();
+  if (/^\s*<!DOCTYPE\s+html/i.test(trimmed) || /^\s*<html[\s>]/i.test(trimmed) || (/^\s*<head[\s>]/i.test(trimmed) && /<\/body>/i.test(trimmed))) {
+    return "html";
+  }
+  if (/\bimport\s+.*from\s+['"]react['"]/m.test(trimmed) ||
+      /\bfrom\s+['"]react['"]/m.test(trimmed) ||
+      /\buseState\b/.test(trimmed) && /\buseEffect\b/.test(trimmed) ||
+      /\bReact\.createElement\b/.test(trimmed) ||
+      /\bexport\s+default\s+function\b/.test(trimmed) && /<\w+/.test(trimmed) ||
+      /<\w+\s+className=/.test(trimmed)) {
+    return "react";
+  }
+  if (/\bdocument\.getElementById\b/.test(trimmed) ||
+      /\bdocument\.querySelector\b/.test(trimmed) ||
+      /\bwindow\.\b/.test(trimmed) ||
+      /\bfunction\s+\w+\s*\(/.test(trimmed) ||
+      /\bconst\s+\w+\s*=/.test(trimmed)) {
+    return "js";
+  }
+  return "react";
+}
+
+function renderHtmlApp(app: { title: string; code: string }): string {
+  let html = app.code.trim();
+  html = html.replace(/^```[\w]*\s*\n?/gm, "");
+  html = html.replace(/\n?```\s*$/g, "");
+  return html.trim();
+}
+
+function renderJsApp(app: { title: string; code: string }): string {
+  let code = app.code.trim();
+  code = code.replace(/^```[\w]*\s*\n?/gm, "");
+  code = code.replace(/\n?```\s*$/g, "");
+  code = code.trim();
+  const escapedCode = code.replace(/<\//g, "<\\/");
+  const safeTitle = app.title.replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${app.title.replace(/</g, "&lt;").replace(/"/g, "&quot;")}</title>
+  <title>${safeTitle}</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script>${escapedCode}<\/script>
+</body>
+</html>`;
+}
+
+function renderReactApp(app: { title: string; code: string }): string {
+  const processedCode = preprocessCode(app.code);
+  const escapedCode = JSON.stringify(processedCode);
+  const safeTitle = app.title.replace(/</g, "&lt;").replace(/"/g, "&quot;");
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${safeTitle}</title>
   <script src="https://cdn.tailwindcss.com"><\/script>
   <script src="https://unpkg.com/@babel/standalone@7.26.10/babel.min.js"><\/script>
   <style>
@@ -138,6 +196,19 @@ function renderMicroAppHtml(app: { title: string; code: string }): string {
   <\/script>
 </body>
 </html>`;
+}
+
+function renderMicroAppHtml(app: { title: string; code: string }): string {
+  const codeType = detectCodeType(app.code);
+  switch (codeType) {
+    case "html":
+      return renderHtmlApp(app);
+    case "js":
+      return renderJsApp(app);
+    case "react":
+    default:
+      return renderReactApp(app);
+  }
 }
 
 export async function registerRoutes(
