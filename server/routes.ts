@@ -53,16 +53,24 @@ function preprocessCode(code: string): string {
 
   processed = processed.replace(/^import\s+.*from\s*['"][^'"]+['"]\s*;?\s*$/gm, "");
 
+  let defaultExportName: string | null = null;
+
   processed = processed.replace(/^export\s+default\s+function\s+(\w+)/gm, (_, name) => {
+    defaultExportName = name;
     return `function ${name}`;
   });
   processed = processed.replace(/^export\s+default\s+class\s+(\w+)/gm, (_, name) => {
+    defaultExportName = name;
     return `class ${name}`;
   });
   processed = processed.replace(/^export\s+default\s*\((\s*\()/gm, "window.__AppComponent = ($1");
   processed = processed.replace(/^export\s+default\s+(\w+)\s*;?\s*$/gm, "window.__AppComponent = $1;");
   processed = processed.replace(/^export\s+\{[^}]*\}\s*;?\s*$/gm, "");
   processed = processed.replace(/^export\s+(const|let|var|function|class)\s/gm, "$1 ");
+
+  if (defaultExportName && !processed.includes("window.__AppComponent")) {
+    processed += `\nwindow.__AppComponent = ${defaultExportName};`;
+  }
 
   return processed;
 }
