@@ -80,16 +80,16 @@ export default function DashboardPage() {
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b bg-background/80 backdrop-blur-md sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto flex items-center justify-between gap-1 px-6 py-3">
+        <div className="max-w-6xl mx-auto flex items-center justify-between gap-2 px-4 sm:px-6 py-3">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-md bg-primary flex items-center justify-center">
+            <div className="w-8 h-8 rounded-md bg-primary flex items-center justify-center shrink-0">
               <Blocks className="w-5 h-5 text-primary-foreground" />
             </div>
-            <span className="font-semibold text-lg">MicroApp Host</span>
+            <span className="font-semibold text-lg hidden sm:inline">MicroApp Host</span>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => navigate("/community")} data-testid="button-community">
-              <Users className="w-4 h-4" /> Community
+              <Users className="w-4 h-4" /> <span className="hidden sm:inline">Community</span>
             </Button>
             {user?.profileImageUrl && (
               <img
@@ -109,8 +109,8 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-6 py-8">
-        <div className="flex items-center justify-between gap-1 mb-8">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <div className="flex items-center justify-between gap-2 mb-6 sm:mb-8">
           <div>
             <h1 className="text-2xl font-bold" data-testid="text-dashboard-title">Your Micro Apps</h1>
             <p className="text-muted-foreground text-sm mt-1">
@@ -231,7 +231,7 @@ function MicroAppCard({
                 <Trash2 className="w-4 h-4 text-destructive" />
               </Button>
             </AlertDialogTrigger>
-            <AlertDialogContent>
+            <AlertDialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-lg">
               <AlertDialogHeader>
                 <AlertDialogTitle>Delete "{app.title}"?</AlertDialogTitle>
                 <AlertDialogDescription>

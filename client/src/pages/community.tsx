@@ -52,7 +52,7 @@ export default function CommunityPage() {
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b bg-background/80 backdrop-blur-md sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto flex items-center justify-between gap-1 px-6 py-3">
+        <div className="max-w-6xl mx-auto flex items-center justify-between gap-2 px-4 sm:px-6 py-3">
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="icon" onClick={() => navigate("/")} data-testid="button-back">
               <ArrowLeft className="w-4 h-4" />
@@ -71,8 +71,8 @@ export default function CommunityPage() {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-6 py-8">
-        <div className="flex items-center gap-2 mb-8 flex-wrap" data-testid="filter-categories">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <div className="flex items-center gap-2 mb-6 sm:mb-8 flex-wrap" data-testid="filter-categories">
           {allCategories.map((cat) => {
             const isActive = cat === "All" ? selectedCategory === null : selectedCategory === cat;
             return (

@@ -133,12 +133,12 @@ export default function ViewAppPage() {
     return (
       <div className="min-h-screen bg-background">
         <header className="border-b bg-background/80 backdrop-blur-md sticky top-0 z-40">
-          <div className="max-w-6xl mx-auto flex items-center gap-3 px-6 py-3">
+          <div className="max-w-6xl mx-auto flex items-center gap-3 px-4 sm:px-6 py-3">
             <Skeleton className="w-8 h-8" />
             <Skeleton className="w-40 h-5" />
           </div>
         </header>
-        <main className="max-w-6xl mx-auto px-6 py-8">
+        <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
           <Skeleton className="w-full h-[500px]" />
         </main>
       </div>
@@ -159,18 +159,18 @@ export default function ViewAppPage() {
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b bg-background/80 backdrop-blur-md sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto flex items-center justify-between gap-1 px-6 py-3">
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" onClick={() => navigate("/")} data-testid="button-back">
-              <ArrowLeft className="w-4 h-4" />
-            </Button>
-            <h1 className="font-semibold truncate" data-testid="text-view-title">{app.title}</h1>
-            <Badge variant={app.isPublic ? "default" : "secondary"}>
-              {app.isPublic ? <><Globe className="w-3 h-3 mr-1" /> Public</> : <><Lock className="w-3 h-3 mr-1" /> Private</>}
-            </Badge>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-2">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <Button variant="ghost" size="icon" className="shrink-0" onClick={() => navigate("/")} data-testid="button-back">
+                <ArrowLeft className="w-4 h-4" />
+              </Button>
+              <h1 className="font-semibold truncate" data-testid="text-view-title">{app.title}</h1>
+              <Badge variant={app.isPublic ? "default" : "secondary"} className="shrink-0">
+                {app.isPublic ? <><Globe className="w-3 h-3 mr-1" /> Public</> : <><Lock className="w-3 h-3 mr-1" /> Private</>}
+              </Badge>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
               <Label htmlFor="public-toggle-view" className="text-xs text-muted-foreground">Public</Label>
               <Switch
                 id="public-toggle-view"
@@ -180,51 +180,51 @@ export default function ViewAppPage() {
                 className={app.isPublic ? "data-[state=checked]:bg-green-500" : "data-[state=unchecked]:bg-gray-400"}
               />
             </div>
-            {app.isPublic && (
-              <>
-                <a href={`/render/${app.slug}`} target="_blank" rel="noopener noreferrer">
-                  <Button variant="secondary" size="sm" className="gap-1" data-testid="button-open-live">
-                    <ExternalLink className="w-3.5 h-3.5" /> Open Live
-                  </Button>
-                </a>
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button variant="outline" size="sm" className="gap-1" data-testid="button-publish-community">
-                      <Users className="w-3.5 h-3.5" /> Publish to Community
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Publish to Community?</AlertDialogTitle>
-                      <AlertDialogDescription className="space-y-2">
-                        <p>A copy of this app will be published to the community gallery for other users to preview and embed.</p>
-                        <p className="font-medium text-foreground">Please note:</p>
-                        <ul className="list-disc pl-5 space-y-1">
-                          <li>The published copy cannot be edited or retracted, ensuring other community members can rely on it.</li>
-                          <li>You will remain named as the author.</li>
-                          <li>Your original app is unaffected and you can continue editing it.</li>
-                        </ul>
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
-                      <AlertDialogAction
-                        onClick={() => publishCommunityMutation.mutate()}
-                        disabled={publishCommunityMutation.isPending}
-                        data-testid="button-confirm-publish"
-                      >
-                        {publishCommunityMutation.isPending ? <><Loader2 className="w-4 h-4 animate-spin mr-1" /> Publishing...</> : "Publish"}
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-              </>
-            )}
           </div>
+          {app.isPublic && (
+            <div className="flex items-center gap-2 flex-wrap">
+              <a href={`/render/${app.slug}`} target="_blank" rel="noopener noreferrer">
+                <Button variant="secondary" size="sm" className="gap-1" data-testid="button-open-live">
+                  <ExternalLink className="w-3.5 h-3.5" /> Open Live
+                </Button>
+              </a>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="outline" size="sm" className="gap-1" data-testid="button-publish-community">
+                    <Users className="w-3.5 h-3.5" /> Publish to Community
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-lg">
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Publish to Community?</AlertDialogTitle>
+                    <AlertDialogDescription className="space-y-2">
+                      <p>A copy of this app will be published to the community gallery for other users to preview and embed.</p>
+                      <p className="font-medium text-foreground">Please note:</p>
+                      <ul className="list-disc pl-5 space-y-1">
+                        <li>The published copy cannot be edited or retracted, ensuring other community members can rely on it.</li>
+                        <li>You will remain named as the author.</li>
+                        <li>Your original app is unaffected and you can continue editing it.</li>
+                      </ul>
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={() => publishCommunityMutation.mutate()}
+                      disabled={publishCommunityMutation.isPending}
+                      data-testid="button-confirm-publish"
+                    >
+                      {publishCommunityMutation.isPending ? <><Loader2 className="w-4 h-4 animate-spin mr-1" /> Publishing...</> : "Publish"}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
+          )}
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-6 py-8">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
         <Tabs defaultValue="preview">
           <TabsList className="mb-6" data-testid="tabs-view">
             <TabsTrigger value="preview" className="gap-1.5" data-testid="tab-preview">
