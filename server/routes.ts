@@ -12,7 +12,49 @@ function generateSlug(title: string): string {
     .slice(0, 40) + "-" + Math.random().toString(36).slice(2, 8);
 }
 
+function preprocessCode(code: string): string {
+  let processed = code;
+
+  processed = processed.replace(/^import\s+React\s*,\s*\{([^}]*)\}\s*from\s*['"]react['"]\s*;?\s*$/gm, (_, names) => {
+    const hooks = names.split(",").map((n: string) => n.trim()).filter(Boolean);
+    return `const { ${hooks.join(", ")} } = React;`;
+  });
+  processed = processed.replace(/^import\s+React\s+from\s*['"]react['"]\s*;?\s*$/gm, "");
+  processed = processed.replace(/^import\s*\{([^}]*)\}\s*from\s*['"]react['"]\s*;?\s*$/gm, (_, names) => {
+    const hooks = names.split(",").map((n: string) => n.trim()).filter(Boolean);
+    return `const { ${hooks.join(", ")} } = React;`;
+  });
+  processed = processed.replace(/^import\s+\*\s+as\s+React\s+from\s*['"]react['"]\s*;?\s*$/gm, "");
+
+  processed = processed.replace(/^import\s*\{([^}]*)\}\s*from\s*['"]lucide-react['"]\s*;?\s*$/gm, (_, names) => {
+    const icons = names.split(",").map((n: string) => n.trim()).filter(Boolean);
+    return `const { ${icons.join(", ")} } = window.__LucideIcons;`;
+  });
+  processed = processed.replace(/^import\s+\*\s+as\s+\w+\s+from\s*['"]lucide-react['"]\s*;?\s*$/gm, "");
+
+  processed = processed.replace(/^import\s+.*from\s*['"]react-dom(?:\/client)?['"]\s*;?\s*$/gm, "");
+  processed = processed.replace(/^import\s+.*from\s*['"]react\/jsx-runtime['"]\s*;?\s*$/gm, "");
+
+  processed = processed.replace(/^import\s+.*from\s*['"][^'"]+['"]\s*;?\s*$/gm, "");
+
+  processed = processed.replace(/^export\s+default\s+function\s+(\w+)/gm, (_, name) => {
+    return `function ${name}`;
+  });
+  processed = processed.replace(/^export\s+default\s+class\s+(\w+)/gm, (_, name) => {
+    return `class ${name}`;
+  });
+  processed = processed.replace(/^export\s+default\s*\((\s*\()/gm, "window.__AppComponent = ($1");
+  processed = processed.replace(/^export\s+default\s+(\w+)\s*;?\s*$/gm, "window.__AppComponent = $1;");
+  processed = processed.replace(/^export\s+\{[^}]*\}\s*;?\s*$/gm, "");
+  processed = processed.replace(/^export\s+(const|let|var|function|class)\s/gm, "$1 ");
+
+  return processed;
+}
+
 function renderMicroAppHtml(app: { title: string; code: string }): string {
+  const processedCode = preprocessCode(app.code);
+  const escapedCode = JSON.stringify(processedCode);
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -20,36 +62,55 @@ function renderMicroAppHtml(app: { title: string; code: string }): string {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${app.title.replace(/</g, "&lt;").replace(/"/g, "&quot;")}</title>
   <script src="https://cdn.tailwindcss.com"><\/script>
-  <script type="importmap">
-  {
-    "imports": {
-      "react": "https://esm.sh/react@18.3.1?dev",
-      "react-dom": "https://esm.sh/react-dom@18.3.1?dev",
-      "react-dom/client": "https://esm.sh/react-dom@18.3.1/client?dev",
-      "react/jsx-runtime": "https://esm.sh/react@18.3.1/jsx-runtime?dev",
-      "lucide-react": "https://esm.sh/lucide-react@0.453.0"
-    }
-  }
-  <\/script>
   <script src="https://unpkg.com/@babel/standalone@7.26.10/babel.min.js"><\/script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    #loading-indicator { display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: sans-serif; color: #666; }
+    .spinner { width: 24px; height: 24px; border: 3px solid #e5e7eb; border-top-color: #3b82f6; border-radius: 50%; animation: spin 0.8s linear infinite; margin-right: 12px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
-  <div id="root"></div>
-  <script type="text/babel" data-type="module">
-${app.code}
+  <div id="root"><div id="loading-indicator"><div class="spinner"></div>Loading app...</div></div>
+  <script type="module">
+    try {
+      const [ReactMod, ReactDOMClient, LucideReact] = await Promise.all([
+        import('https://esm.sh/react@18.3.1'),
+        import('https://esm.sh/react-dom@18.3.1/client'),
+        import('https://esm.sh/lucide-react@0.453.0?deps=react@18.3.1')
+      ]);
 
-import { createRoot } from 'react-dom/client';
-const root = createRoot(document.getElementById('root'));
-const AppComponent = typeof App !== 'undefined' ? App : (typeof exports !== 'undefined' && exports.default ? exports.default : null);
-if (AppComponent) {
-  root.render(React.createElement(AppComponent));
-} else {
-  root.render(React.createElement('div', {style: {padding: '2rem', textAlign: 'center'}}, 'Error: No App component found. Make sure your code exports a default App component.'));
-}
+      const React = ReactMod.default || ReactMod;
+      window.React = React;
+      window.ReactDOM = { createRoot: ReactDOMClient.createRoot };
+      window.__LucideIcons = LucideReact;
+
+      const userCode = ${escapedCode};
+
+      const transformed = Babel.transform(userCode, {
+        presets: ['react'],
+        filename: 'app.jsx'
+      }).code;
+
+      const script = document.createElement('script');
+      script.textContent = transformed;
+      document.body.appendChild(script);
+
+      let AppComponent = window.__AppComponent || window.App;
+      if (!AppComponent) {
+        try { AppComponent = eval('typeof App !== "undefined" ? App : null'); } catch(e) {}
+      }
+      if (AppComponent) {
+        const root = ReactDOMClient.createRoot(document.getElementById('root'));
+        root.render(React.createElement(AppComponent));
+      } else {
+        document.getElementById('root').innerHTML = '<div style="padding:2rem;text-align:center;color:#ef4444"><h2>Error</h2><p>No App component found. Make sure your code exports a default App component.</p></div>';
+      }
+    } catch (e) {
+      console.error('MicroApp render error:', e);
+      document.getElementById('root').innerHTML = '<div style="padding:2rem;text-align:center;color:#ef4444"><h2>Error rendering app</h2><pre style="text-align:left;background:#fef2f2;padding:1rem;border-radius:8px;overflow:auto;font-size:13px;margin-top:1rem">' + e.message + '</pre></div>';
+    }
   <\/script>
 </body>
 </html>`;
@@ -173,7 +234,7 @@ export async function registerRoutes(
       const html = renderMicroAppHtml(microApp);
       res.set("Content-Type", "text/html");
       res.removeHeader("X-Frame-Options");
-      res.set("Content-Security-Policy", "default-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://esm.sh https://unpkg.com; img-src * data:; font-src *; style-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://fonts.googleapis.com; connect-src *;");
+      res.set("Content-Security-Policy", "default-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://esm.sh https://unpkg.com https://esm.sh/; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://esm.sh https://unpkg.com; img-src * data:; font-src *; style-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://fonts.googleapis.com; connect-src *;");
       res.send(html);
     } catch (error) {
       console.error("Error rendering micro app:", error);

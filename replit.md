@@ -25,9 +25,11 @@ A web application that lets users paste React code from Google Gemini's Canvas t
 ### Rendering Approach
 Micro apps are rendered as standalone HTML pages using:
 - Tailwind CSS Play CDN
-- React/ReactDOM via esm.sh import maps
-- Babel standalone for JSX transformation
-- lucide-react via esm.sh
+- React/ReactDOM loaded from esm.sh (same source as lucide-react to avoid dual React instances)
+- Babel standalone (from unpkg) for JSX transformation
+- lucide-react from esm.sh with `?deps=react@18.3.1` for React deduplication
+- Server-side `preprocessCode()` strips import/export statements and replaces them with global references
+- User code is JSON-escaped, Babel-transformed in browser, injected as a script tag
 
 ## Key Dependencies
 - Replit Auth (OpenID Connect via passport)
