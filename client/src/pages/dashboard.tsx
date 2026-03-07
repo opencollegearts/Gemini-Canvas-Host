@@ -208,6 +208,7 @@ function MicroAppCard({
             checked={app.isPublic}
             onCheckedChange={onTogglePublic}
             data-testid={`switch-public-${app.id}`}
+            className={app.isPublic ? "data-[state=checked]:bg-green-500" : "data-[state=unchecked]:bg-gray-400"}
           />
         </div>
         <div className="flex items-center gap-1">

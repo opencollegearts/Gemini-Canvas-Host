@@ -149,6 +149,7 @@ export default function ViewAppPage() {
                 checked={app.isPublic}
                 onCheckedChange={(val) => togglePublicMutation.mutate(val)}
                 data-testid="switch-public-view"
+                className={app.isPublic ? "data-[state=checked]:bg-green-500" : "data-[state=unchecked]:bg-gray-400"}
               />
             </div>
             {app.isPublic && (
