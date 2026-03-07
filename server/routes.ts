@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
-import { insertMicroAppSchema } from "@shared/schema";
+import { insertMicroAppSchema, CATEGORIES } from "@shared/schema";
 
 function generateSlug(title: string): string {
   return title
@@ -274,13 +274,17 @@ export async function registerRoutes(
       const userId = req.user.claims.sub;
 
       const allowedFields: Record<string, boolean> = {
-        title: true, description: true, code: true, isPublic: true,
+        title: true, description: true, code: true, isPublic: true, category: true,
       };
       const updates: Record<string, any> = {};
       for (const key of Object.keys(req.body)) {
         if (allowedFields[key]) {
           updates[key] = req.body[key];
         }
+      }
+
+      if (updates.category && !CATEGORIES.includes(updates.category)) {
+        return res.status(400).json({ message: "Invalid category" });
       }
 
       if (Object.keys(updates).length === 0) {
@@ -333,6 +337,102 @@ export async function registerRoutes(
       res.send(html);
     } catch (error) {
       console.error("Error rendering micro app:", error);
+      res.status(500).send("<html><body><h1>Error rendering app</h1></body></html>");
+    }
+  });
+
+  app.get("/api/community-apps", async (req, res) => {
+    try {
+      const category = req.query.category as string | undefined;
+      const apps = await storage.getCommunityApps(category || undefined);
+      res.json(apps);
+    } catch (error) {
+      console.error("Error fetching community apps:", error);
+      res.status(500).json({ message: "Failed to fetch community apps" });
+    }
+  });
+
+  app.get("/api/community-apps/:id", async (req, res) => {
+    try {
+      const communityApp = await storage.getCommunityAppById(req.params.id);
+      if (!communityApp) {
+        return res.status(404).json({ message: "Community app not found" });
+      }
+      res.json(communityApp);
+    } catch (error) {
+      console.error("Error fetching community app:", error);
+      res.status(500).json({ message: "Failed to fetch community app" });
+    }
+  });
+
+  app.post("/api/community-apps", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { microAppId } = req.body;
+
+      if (!microAppId) {
+        return res.status(400).json({ message: "microAppId is required" });
+      }
+
+      const sourceApp = await storage.getMicroAppById(microAppId);
+      if (!sourceApp) {
+        return res.status(404).json({ message: "Source app not found" });
+      }
+      if (sourceApp.userId !== userId) {
+        return res.status(403).json({ message: "You can only publish your own apps" });
+      }
+      if (!sourceApp.isPublic) {
+        return res.status(400).json({ message: "App must be public before publishing to community" });
+      }
+
+      const existing = await storage.getCommunityAppByOriginalId(microAppId);
+      if (existing) {
+        return res.status(409).json({ message: "This app has already been published to the community" });
+      }
+
+      const authorName = [req.user.claims.first_name, req.user.claims.last_name].filter(Boolean).join(" ") || req.user.claims.email || "Anonymous";
+
+      let slug = "community-" + generateSlug(sourceApp.title);
+      let attempts = 0;
+      while ((await storage.communitySlugExists(slug) || await storage.slugExists(slug)) && attempts < 10) {
+        slug = "community-" + generateSlug(sourceApp.title);
+        attempts++;
+      }
+      if (await storage.communitySlugExists(slug)) {
+        return res.status(500).json({ message: "Failed to generate unique slug, please try again" });
+      }
+
+      const communityApp = await storage.createCommunityApp({
+        originalAppId: sourceApp.id,
+        userId,
+        authorName,
+        title: sourceApp.title,
+        description: sourceApp.description,
+        code: sourceApp.code,
+        slug,
+        category: sourceApp.category,
+      });
+
+      res.status(201).json(communityApp);
+    } catch (error) {
+      console.error("Error publishing to community:", error);
+      res.status(500).json({ message: "Failed to publish to community" });
+    }
+  });
+
+  app.get("/render/community/:slug", async (req, res) => {
+    try {
+      const communityApp = await storage.getCommunityAppBySlug(req.params.slug);
+      if (!communityApp) {
+        return res.status(404).send("<html><body><h1>App not found</h1></body></html>");
+      }
+      const html = renderMicroAppHtml(communityApp);
+      res.set("Content-Type", "text/html");
+      res.removeHeader("X-Frame-Options");
+      res.set("Content-Security-Policy", "default-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://esm.sh https://unpkg.com https://esm.sh/; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://esm.sh https://unpkg.com; img-src * data:; font-src *; style-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://fonts.googleapis.com; connect-src *;");
+      res.send(html);
+    } catch (error) {
+      console.error("Error rendering community app:", error);
       res.status(500).send("<html><body><h1>Error rendering app</h1></body></html>");
     }
   });

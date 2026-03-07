@@ -7,10 +7,12 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ArrowLeft, Sparkles, Loader2 } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/auth-utils";
+import { CATEGORIES } from "@shared/schema";
 
 export default function CreateAppPage() {
   const [, navigate] = useLocation();
@@ -19,6 +21,7 @@ export default function CreateAppPage() {
   const [description, setDescription] = useState("");
   const [code, setCode] = useState("");
   const [isPublic, setIsPublic] = useState(false);
+  const [category, setCategory] = useState("");
 
   const createMutation = useMutation({
     mutationFn: async () => {
@@ -27,6 +30,7 @@ export default function CreateAppPage() {
         description: description || null,
         code,
         isPublic,
+        category: category || null,
       });
       return res.json();
     },
@@ -109,6 +113,23 @@ export default function CreateAppPage() {
                 Settings
               </h3>
               <div className="space-y-4">
+                <div>
+                  <Label htmlFor="category" className="text-sm font-medium mb-1.5 block">
+                    Category
+                  </Label>
+                  <Select value={category} onValueChange={setCategory}>
+                    <SelectTrigger id="category" data-testid="select-category">
+                      <SelectValue placeholder="Select a category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {CATEGORIES.map((cat) => (
+                        <SelectItem key={cat} value={cat} data-testid={`select-category-${cat.toLowerCase()}`}>
+                          {cat}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
                 <div className="flex items-center justify-between">
                   <div>
                     <Label htmlFor="public-toggle" className="text-sm font-medium cursor-pointer">

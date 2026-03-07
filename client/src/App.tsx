@@ -8,6 +8,7 @@ import LandingPage from "@/pages/landing";
 import DashboardPage from "@/pages/dashboard";
 import CreateAppPage from "@/pages/create-app";
 import ViewAppPage from "@/pages/view-app";
+import CommunityPage from "@/pages/community";
 import NotFound from "@/pages/not-found";
 
 function AuthRouter() {
@@ -33,6 +34,7 @@ function AuthRouter() {
       <Route path="/" component={DashboardPage} />
       <Route path="/create" component={CreateAppPage} />
       <Route path="/app/:id" component={ViewAppPage} />
+      <Route path="/community" component={CommunityPage} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -10,13 +10,20 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import {
   ArrowLeft, Globe, Lock, Copy, Check, ExternalLink,
-  Code2, Eye, Pencil, Loader2, Save,
+  Code2, Eye, Pencil, Loader2, Save, Users,
 } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/auth-utils";
+import { CATEGORIES } from "@shared/schema";
 import type { MicroApp } from "@shared/schema";
 
 export default function ViewAppPage() {
@@ -28,6 +35,7 @@ export default function ViewAppPage() {
   const [editTitle, setEditTitle] = useState("");
   const [editDescription, setEditDescription] = useState("");
   const [editCode, setEditCode] = useState("");
+  const [editCategory, setEditCategory] = useState("");
 
   const { data: app, isLoading } = useQuery<MicroApp>({
     queryKey: ["/api/micro-apps", params?.id],
@@ -39,6 +47,7 @@ export default function ViewAppPage() {
       setEditTitle(app.title);
       setEditDescription(app.description || "");
       setEditCode(app.code);
+      setEditCategory(app.category || "");
     }
   }, [app]);
 
@@ -66,6 +75,7 @@ export default function ViewAppPage() {
         title: editTitle,
         description: editDescription || null,
         code: editCode,
+        category: editCategory || null,
       });
     },
     onSuccess: () => {
@@ -81,6 +91,24 @@ export default function ViewAppPage() {
         return;
       }
       toast({ title: "Error", description: "Failed to save changes", variant: "destructive" });
+    },
+  });
+
+  const publishCommunityMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", "/api/community-apps", { microAppId: params?.id });
+    },
+    onSuccess: () => {
+      toast({ title: "Published!", description: "Your app has been published to the community gallery." });
+    },
+    onError: (error: Error) => {
+      if (isUnauthorizedError(error)) {
+        toast({ title: "Session expired", description: "Logging in again...", variant: "destructive" });
+        setTimeout(() => { window.location.href = "/api/login"; }, 500);
+        return;
+      }
+      const msg = error.message.includes("already been published") ? "This app has already been published to the community" : "Failed to publish to community";
+      toast({ title: "Error", description: msg, variant: "destructive" });
     },
   });
 
@@ -153,11 +181,44 @@ export default function ViewAppPage() {
               />
             </div>
             {app.isPublic && (
-              <a href={`/render/${app.slug}`} target="_blank" rel="noopener noreferrer">
-                <Button variant="secondary" size="sm" className="gap-1" data-testid="button-open-live">
-                  <ExternalLink className="w-3.5 h-3.5" /> Open Live
-                </Button>
-              </a>
+              <>
+                <a href={`/render/${app.slug}`} target="_blank" rel="noopener noreferrer">
+                  <Button variant="secondary" size="sm" className="gap-1" data-testid="button-open-live">
+                    <ExternalLink className="w-3.5 h-3.5" /> Open Live
+                  </Button>
+                </a>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="outline" size="sm" className="gap-1" data-testid="button-publish-community">
+                      <Users className="w-3.5 h-3.5" /> Publish to Community
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Publish to Community?</AlertDialogTitle>
+                      <AlertDialogDescription className="space-y-2">
+                        <p>A copy of this app will be published to the community gallery for other users to preview and embed.</p>
+                        <p className="font-medium text-foreground">Please note:</p>
+                        <ul className="list-disc pl-5 space-y-1">
+                          <li>The published copy cannot be edited or retracted, ensuring other community members can rely on it.</li>
+                          <li>You will remain named as the author.</li>
+                          <li>Your original app is unaffected and you can continue editing it.</li>
+                        </ul>
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction
+                        onClick={() => publishCommunityMutation.mutate()}
+                        disabled={publishCommunityMutation.isPending}
+                        data-testid="button-confirm-publish"
+                      >
+                        {publishCommunityMutation.isPending ? <><Loader2 className="w-4 h-4 animate-spin mr-1" /> Publishing...</> : "Publish"}
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </>
             )}
           </div>
         </div>
@@ -264,6 +325,21 @@ export default function ViewAppPage() {
                   onChange={(e) => { setEditDescription(e.target.value); setIsEditing(true); }}
                   data-testid="input-edit-description"
                 />
+              </div>
+              <div>
+                <Label htmlFor="edit-category" className="text-sm font-medium mb-1.5 block">Category</Label>
+                <Select value={editCategory} onValueChange={(val) => { setEditCategory(val); setIsEditing(true); }}>
+                  <SelectTrigger id="edit-category" data-testid="select-edit-category">
+                    <SelectValue placeholder="Select a category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {CATEGORIES.map((cat) => (
+                      <SelectItem key={cat} value={cat} data-testid={`select-edit-category-${cat.toLowerCase()}`}>
+                        {cat}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div>
                 <Label htmlFor="edit-code" className="text-sm font-medium mb-1.5 block">React Code</Label>

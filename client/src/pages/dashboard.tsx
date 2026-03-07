@@ -17,7 +17,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Plus, Blocks, LogOut, Globe, Lock, Trash2, Eye, Code2, ExternalLink } from "lucide-react";
+import { Plus, Blocks, LogOut, Globe, Lock, Trash2, Eye, Code2, ExternalLink, Users } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { MicroApp } from "@shared/schema";
@@ -88,6 +88,9 @@ export default function DashboardPage() {
             <span className="font-semibold text-lg">MicroApp Host</span>
           </div>
           <div className="flex items-center gap-3">
+            <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => navigate("/community")} data-testid="button-community">
+              <Users className="w-4 h-4" /> Community
+            </Button>
             {user?.profileImageUrl && (
               <img
                 src={user.profileImageUrl}

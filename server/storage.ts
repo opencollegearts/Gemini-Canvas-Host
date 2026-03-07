@@ -1,6 +1,6 @@
-import { eq, desc, and } from "drizzle-orm";
+import { eq, desc, and, or } from "drizzle-orm";
 import { db } from "./db";
-import { microApps, type InsertMicroApp, type MicroApp } from "@shared/schema";
+import { microApps, type InsertMicroApp, type MicroApp, communityApps, type InsertCommunityApp, type CommunityApp } from "@shared/schema";
 
 export interface IStorage {
   getMicroAppsByUser(userId: string): Promise<MicroApp[]>;
@@ -10,6 +10,13 @@ export interface IStorage {
   updateMicroApp(id: string, userId: string, data: Partial<InsertMicroApp>): Promise<MicroApp | undefined>;
   deleteMicroApp(id: string, userId: string): Promise<boolean>;
   slugExists(slug: string): Promise<boolean>;
+
+  getCommunityApps(category?: string): Promise<CommunityApp[]>;
+  getCommunityAppById(id: string): Promise<CommunityApp | undefined>;
+  getCommunityAppBySlug(slug: string): Promise<CommunityApp | undefined>;
+  getCommunityAppByOriginalId(originalAppId: string): Promise<CommunityApp | undefined>;
+  createCommunityApp(data: InsertCommunityApp): Promise<CommunityApp>;
+  communitySlugExists(slug: string): Promise<boolean>;
 }
 
 class DatabaseStorage implements IStorage {
@@ -53,6 +60,38 @@ class DatabaseStorage implements IStorage {
 
   async slugExists(slug: string): Promise<boolean> {
     const [app] = await db.select().from(microApps).where(eq(microApps.slug, slug));
+    return !!app;
+  }
+
+  async getCommunityApps(category?: string): Promise<CommunityApp[]> {
+    if (category) {
+      return db.select().from(communityApps).where(eq(communityApps.category, category)).orderBy(desc(communityApps.createdAt));
+    }
+    return db.select().from(communityApps).orderBy(desc(communityApps.createdAt));
+  }
+
+  async getCommunityAppById(id: string): Promise<CommunityApp | undefined> {
+    const [app] = await db.select().from(communityApps).where(eq(communityApps.id, id));
+    return app;
+  }
+
+  async getCommunityAppBySlug(slug: string): Promise<CommunityApp | undefined> {
+    const [app] = await db.select().from(communityApps).where(eq(communityApps.slug, slug));
+    return app;
+  }
+
+  async getCommunityAppByOriginalId(originalAppId: string): Promise<CommunityApp | undefined> {
+    const [app] = await db.select().from(communityApps).where(eq(communityApps.originalAppId, originalAppId));
+    return app;
+  }
+
+  async createCommunityApp(data: InsertCommunityApp): Promise<CommunityApp> {
+    const [app] = await db.insert(communityApps).values(data).returning();
+    return app;
+  }
+
+  async communitySlugExists(slug: string): Promise<boolean> {
+    const [app] = await db.select().from(communityApps).where(eq(communityApps.slug, slug));
     return !!app;
   }
 }
