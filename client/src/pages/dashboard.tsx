@@ -17,7 +17,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Plus, Blocks, LogOut, Globe, Lock, Trash2, Eye, Code2, ExternalLink, Users } from "lucide-react";
+import { Plus, LogOut, Globe, Lock, Trash2, Eye, Code2, ExternalLink, Users } from "lucide-react";
+import ocaLogo from "@assets/OCA_logo3_1773004176518.png";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { MicroApp } from "@shared/schema";
@@ -82,9 +83,7 @@ export default function DashboardPage() {
       <header className="border-b bg-background/80 backdrop-blur-md sticky top-0 z-40">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-2 px-4 sm:px-6 py-3">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-md bg-primary flex items-center justify-center shrink-0">
-              <Blocks className="w-5 h-5 text-primary-foreground" />
-            </div>
+            <img src={ocaLogo} alt="OCA" className="h-7 w-auto shrink-0" />
             <span className="font-semibold text-lg hidden sm:inline">MicroApp Host</span>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">

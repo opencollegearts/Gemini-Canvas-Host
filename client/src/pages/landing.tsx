@@ -1,17 +1,16 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Code2, Blocks, Share2, Globe, Sparkles, ArrowRight } from "lucide-react";
+import { Code2, Share2, Globe, Sparkles, ArrowRight } from "lucide-react";
+import ocaLogo from "@assets/OCA_logo3_1773004176518.png";
 
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-background">
       <nav className="fixed top-0 left-0 right-0 z-50 border-b bg-background/80 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto flex items-center justify-between gap-1 px-6 py-3">
+        <div className="max-w-6xl mx-auto flex items-center justify-between gap-1 px-4 sm:px-6 py-3">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-md bg-primary flex items-center justify-center">
-              <Blocks className="w-5 h-5 text-primary-foreground" />
-            </div>
-            <span className="font-semibold text-lg" data-testid="text-app-name">MicroApp Host</span>
+            <img src={ocaLogo} alt="OCA" className="h-7 w-auto" />
+            <span className="font-semibold text-lg hidden sm:inline" data-testid="text-app-name">MicroApp Host</span>
           </div>
           <a href="/api/login">
             <Button data-testid="button-login-nav">Sign In</Button>
@@ -19,14 +18,14 @@ export default function LandingPage() {
         </div>
       </nav>
 
-      <section className="pt-32 pb-20 px-6">
+      <section className="pt-32 pb-20 px-4 sm:px-6">
         <div className="max-w-4xl mx-auto text-center">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-medium mb-6">
             <Sparkles className="w-3.5 h-3.5" />
             Paste. Host. Embed.
           </div>
           <h1
-            className="text-4xl sm:text-5xl md:text-6xl font-serif font-bold tracking-tight leading-tight mb-6"
+            className="text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight leading-tight mb-6"
             data-testid="text-hero-title"
           >
             Turn Gemini Canvas code into
@@ -49,7 +48,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="pb-24 px-6">
+      <section className="pb-24 px-4 sm:px-6">
         <div className="max-w-5xl mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             <Card className="p-6 group">
@@ -83,10 +82,10 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <footer className="border-t py-8 px-6">
+      <footer className="border-t py-8 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Blocks className="w-4 h-4" />
+            <img src={ocaLogo} alt="OCA" className="h-5 w-auto opacity-60" />
             MicroApp Host
           </div>
           <p className="text-sm text-muted-foreground">Built for educators and creators.</p>

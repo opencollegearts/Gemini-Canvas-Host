@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, Blocks, ExternalLink, Copy, Check, Users } from "lucide-react";
+import { ArrowLeft, ExternalLink, Copy, Check, Users } from "lucide-react";
+import ocaLogo from "@assets/OCA_logo3_1773004176518.png";
 import { useToast } from "@/hooks/use-toast";
 import { CATEGORIES } from "@shared/schema";
 import type { CommunityApp } from "@shared/schema";
@@ -57,9 +58,7 @@ export default function CommunityPage() {
             <Button variant="ghost" size="icon" onClick={() => navigate("/")} data-testid="button-back">
               <ArrowLeft className="w-4 h-4" />
             </Button>
-            <div className="w-8 h-8 rounded-md bg-primary flex items-center justify-center">
-              <Blocks className="w-5 h-5 text-primary-foreground" />
-            </div>
+            <img src={ocaLogo} alt="OCA" className="h-7 w-auto" />
             <span className="font-semibold text-lg">Community Apps</span>
           </div>
           <div className="flex items-center gap-2">
