@@ -10,7 +10,7 @@ export default function LandingPage() {
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-1 px-4 sm:px-6 py-3">
           <div className="flex items-center gap-2">
             <img src={ocaLogo} alt="OCA" className="h-7 w-auto" />
-            <span className="font-semibold text-lg hidden sm:inline" data-testid="text-app-name">MicroApp Host</span>
+            <span className="font-semibold text-lg hidden sm:inline" data-testid="text-app-name">Canvas Cast</span>
           </div>
           <a href="/api/login">
             <Button data-testid="button-login-nav">Sign In</Button>
@@ -29,7 +29,7 @@ export default function LandingPage() {
             data-testid="text-hero-title"
           >
             Turn Gemini Canvas code into
-            <span className="text-primary"> live micro apps</span>
+            <span className="text-primary"> live apps</span>
           </h1>
           <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed">
             Paste React code from Google Gemini's Canvas tool, and instantly get a
@@ -66,7 +66,7 @@ export default function LandingPage() {
               </div>
               <h3 className="font-semibold text-lg mb-2" data-testid="text-feature-host">Instant Hosting</h3>
               <p className="text-muted-foreground text-sm leading-relaxed">
-                Your micro app gets a unique URL and runs live in the browser. Toggle public access on or off anytime.
+                Your app gets a unique URL and runs live in the browser. Toggle public access on or off anytime.
               </p>
             </Card>
             <Card className="p-6 group">
@@ -86,7 +86,7 @@ export default function LandingPage() {
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <img src={ocaLogo} alt="OCA" className="h-5 w-auto opacity-60" />
-            MicroApp Host
+            Canvas Cast
           </div>
           <p className="text-sm text-muted-foreground">Built for educators and creators.</p>
         </div>

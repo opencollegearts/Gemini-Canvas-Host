@@ -57,7 +57,7 @@ export default function DashboardPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/micro-apps"] });
-      toast({ title: "Deleted", description: "Micro app has been removed." });
+      toast({ title: "Deleted", description: "App has been removed." });
     },
     onError: (error: Error) => {
       if (isUnauthorizedError(error)) {
@@ -65,7 +65,7 @@ export default function DashboardPage() {
         setTimeout(() => { window.location.href = "/api/login"; }, 500);
         return;
       }
-      toast({ title: "Error", description: "Failed to delete micro app", variant: "destructive" });
+      toast({ title: "Error", description: "Failed to delete app", variant: "destructive" });
     },
   });
 
@@ -84,7 +84,7 @@ export default function DashboardPage() {
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-2 px-4 sm:px-6 py-3">
           <div className="flex items-center gap-2">
             <img src={ocaLogo} alt="OCA" className="h-7 w-auto shrink-0" />
-            <span className="font-semibold text-lg hidden sm:inline">MicroApp Host</span>
+            <span className="font-semibold text-lg hidden sm:inline">Canvas Cast</span>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
             <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => navigate("/community")} data-testid="button-community">
@@ -111,9 +111,9 @@ export default function DashboardPage() {
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
         <div className="flex items-center justify-between gap-2 mb-6 sm:mb-8">
           <div>
-            <h1 className="text-2xl font-bold" data-testid="text-dashboard-title">Your Micro Apps</h1>
+            <h1 className="text-2xl font-bold" data-testid="text-dashboard-title">Your Apps</h1>
             <p className="text-muted-foreground text-sm mt-1">
-              {apps?.length === 0 ? "Create your first micro app to get started." : `${apps?.length || 0} app${(apps?.length || 0) !== 1 ? "s" : ""} in your library`}
+              {apps?.length === 0 ? "Create your first app to get started." : `${apps?.length || 0} app${(apps?.length || 0) !== 1 ? "s" : ""} in your library`}
             </p>
           </div>
           <Button onClick={() => navigate("/create")} className="gap-2" data-testid="button-create-app">
@@ -138,9 +138,9 @@ export default function DashboardPage() {
             <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
               <Code2 className="w-8 h-8 text-muted-foreground" />
             </div>
-            <h2 className="text-lg font-semibold mb-2" data-testid="text-empty-state">No micro apps yet</h2>
+            <h2 className="text-lg font-semibold mb-2" data-testid="text-empty-state">No apps yet</h2>
             <p className="text-muted-foreground text-sm mb-6 max-w-md mx-auto">
-              Paste React code from Gemini Canvas to create your first interactive micro app.
+              Paste React code from Gemini Canvas to create your first interactive app.
             </p>
             <Button onClick={() => navigate("/create")} className="gap-2" data-testid="button-create-first">
               <Plus className="w-4 h-4" /> Create Your First App
@@ -234,7 +234,7 @@ function MicroAppCard({
               <AlertDialogHeader>
                 <AlertDialogTitle>Delete "{app.title}"?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  This will permanently delete this micro app and break any existing embeds. This cannot be undone.
+                  This will permanently delete this app and break any existing embeds. This cannot be undone.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>

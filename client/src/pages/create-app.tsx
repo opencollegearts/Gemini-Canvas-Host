@@ -36,7 +36,7 @@ export default function CreateAppPage() {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["/api/micro-apps"] });
-      toast({ title: "Created!", description: "Your micro app is live." });
+      toast({ title: "Created!", description: "Your app is live." });
       navigate(`/app/${data.id}`);
     },
     onError: (error: Error) => {
@@ -45,7 +45,7 @@ export default function CreateAppPage() {
         setTimeout(() => { window.location.href = "/api/login"; }, 500);
         return;
       }
-      toast({ title: "Error", description: error.message || "Failed to create micro app", variant: "destructive" });
+      toast({ title: "Error", description: error.message || "Failed to create app", variant: "destructive" });
     },
   });
 
@@ -58,7 +58,7 @@ export default function CreateAppPage() {
           <Button variant="ghost" size="icon" onClick={() => navigate("/")} data-testid="button-back">
             <ArrowLeft className="w-4 h-4" />
           </Button>
-          <h1 className="font-semibold">Create Micro App</h1>
+          <h1 className="font-semibold">Create App</h1>
         </div>
       </header>
 
@@ -159,7 +159,7 @@ export default function CreateAppPage() {
               {createMutation.isPending ? (
                 <><Loader2 className="w-4 h-4 animate-spin" /> Creating...</>
               ) : (
-                "Create Micro App"
+                "Create App"
               )}
             </Button>
 
